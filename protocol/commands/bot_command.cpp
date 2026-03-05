@@ -13,6 +13,14 @@ QString enum_to_string ( bot_command command )
         return "welcome";
     case bot_command::ready:
         return "ready";
+    case bot_command::info:
+        return "info";
+    case bot_command::models_list:
+        return "models_list";
+    case bot_command::selected_model:
+        return "selected_model";
+    case bot_command::restart_katagodots:
+        return "restart_katagodots";
 
     case bot_command::use_text_protocol:
         return "use_text_protocol";
@@ -41,6 +49,16 @@ QString enum_to_string ( bot_command command )
         return "my_battle_demo_challenges";
     case bot_command::my_battle_show_game_board:
         return "my_battle_show_game_board";
+
+    case bot_command::my_battle_allow_resize_board:
+        return "my_battle_allow_resize_board";
+    case bot_command::my_battle_allow_change_start_position:
+        return "my_battle_allow_change_start_position";
+    case bot_command::my_battle_allow_change_time:
+        return "my_battle_allow_change_time";
+    case bot_command::my_battle_allow_change_number_of_dots_to_win:
+        return "my_battle_allow_change_number_of_dots_to_win";
+
     case bot_command::player_challenge:
         return "player_challenge";
 
@@ -85,6 +103,14 @@ bot_command bot_command_to_enum ( const QString& command )
         return bot_command::welcome;
     if ( enum_to_string ( bot_command::ready ) == command )
         return bot_command::ready;
+    if ( enum_to_string ( bot_command::info ) == command )
+        return bot_command::info;
+    if ( enum_to_string ( bot_command::models_list ) == command )
+        return bot_command::models_list;
+    if ( enum_to_string ( bot_command::selected_model ) == command )
+        return bot_command::selected_model;
+    if ( enum_to_string ( bot_command::restart_katagodots ) == command )
+        return bot_command::restart_katagodots;
 
     if ( enum_to_string ( bot_command::use_text_protocol ) == command )
         return bot_command::use_text_protocol;
@@ -113,6 +139,16 @@ bot_command bot_command_to_enum ( const QString& command )
         return bot_command::my_battle_demo_challenges;
     if ( enum_to_string ( bot_command::my_battle_show_game_board ) == command )
         return bot_command::my_battle_show_game_board;
+
+    if ( enum_to_string ( bot_command::my_battle_allow_resize_board ) == command )
+        return bot_command::my_battle_allow_resize_board;
+    if ( enum_to_string ( bot_command::my_battle_allow_change_start_position ) == command )
+        return bot_command::my_battle_allow_change_start_position;
+    if ( enum_to_string ( bot_command::my_battle_allow_change_time ) == command )
+        return bot_command::my_battle_allow_change_time;
+    if ( enum_to_string ( bot_command::my_battle_allow_change_number_of_dots_to_win ) == command )
+        return bot_command::my_battle_allow_change_number_of_dots_to_win;
+
     if ( enum_to_string ( bot_command::player_challenge ) == command )
         return bot_command::player_challenge;
 

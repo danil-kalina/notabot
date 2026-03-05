@@ -48,11 +48,14 @@ void path_manager::initialize ()
     logs_dir = QDir::toNativeSeparators ( app_data + QString ( "/logs" ) );
     logs_path = logs_dir + QDir::separator () + logs_file;
 
+    models_dir = QDir::toNativeSeparators ( app_data + QString ( "/models" ) );
+
     settings_path = QDir::toNativeSeparators ( app_data + QString ( "/%1_settings.ini" ).arg ( VER_APP_ORIGINALFILENAME_STR ) );
 
     common_io::make_dir ( app_data );
     common_io::make_dir ( cache );
     common_io::make_dir ( logs_dir );
+    common_io::make_dir ( models_dir );
 }
 
 void path_manager::debug ()
@@ -64,6 +67,7 @@ void path_manager::debug ()
     DEBUG ( "data     " << app_data );
     DEBUG ( "cache    " << cache );
     DEBUG ( "logs     " << logs_path );
+    DEBUG ( "models   " << models_dir );
     DEBUG ( "settings " << settings_path );
 }
 

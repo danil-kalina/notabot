@@ -34,7 +34,6 @@ bot_katagodots_manager::bot_katagodots_manager ()
     start ();
 
     init ();
-    restart ();
 }
 
 bot_katagodots_manager::~bot_katagodots_manager ()
@@ -51,10 +50,28 @@ bool bot_katagodots_manager::is_ready_to_play () const
     return m_is_ready_to_play;
 }
 
+QString bot_katagodots_manager::get_info () const
+{
+    QMutexLocker locker ( m_mutex_lock_data.get () );
+    return m_info;
+}
+
 data_katagodots_config bot_katagodots_manager::get_config () const
 {
     QMutexLocker locker ( m_mutex_lock_data.get () );
     return m_config;
+}
+
+std::vector < QString > bot_katagodots_manager::get_models_list () const
+{
+    QMutexLocker locker ( m_mutex_lock_data.get () );
+    return m_models;
+}
+
+QString bot_katagodots_manager::get_selected_model () const
+{
+    QMutexLocker locker ( m_mutex_lock_data.get () );
+    return m_selected_model;
 }
 
 void bot_katagodots_manager::save_config ( data_katagodots_config& config )
@@ -70,6 +87,11 @@ void bot_katagodots_manager::load_config ()
 void bot_katagodots_manager::restart ()
 {
     QMetaObject::invokeMethod ( this, "do_restart", Qt::BlockingQueuedConnection );
+}
+
+void bot_katagodots_manager::set_model ( const QString& model_name )
+{
+    QMetaObject::invokeMethod ( this, "do_set_model", Qt::BlockingQueuedConnection, Q_ARG ( QString, model_name ) );
 }
 
 void bot_katagodots_manager::set_battle_rules ( const data_bot_battle_rules& battle_rules )
@@ -106,22 +128,28 @@ void bot_katagodots_manager::undo ()
 
 void bot_katagodots_manager::init ()
 {
-    connect ( this, &QThread::finished, this, [ this ] () { force_stop (); } );
+    QString app_dir = core::paths ()->app_dir;
+    QString data_dir = core::paths ()->app_data;
+    QString models_dir = core::paths ()->models_dir;
+    QString logs_dir = core::paths ()->logs_dir;
 
-    QString app_path = core::paths ()->app_dir;
-    QString katagodots_path = core::paths ()->app_dir + QDir::separator () + "katagodots";
-
-    QMetaObject::invokeMethod ( this, "do_init", Qt::BlockingQueuedConnection, Q_ARG ( QString, app_path ), Q_ARG ( QString, katagodots_path ) );
+    QMetaObject::invokeMethod ( this, "do_init", Qt::BlockingQueuedConnection,
+                                Q_ARG ( QString, app_dir ),
+                                Q_ARG ( QString, data_dir ),
+                                Q_ARG ( QString, models_dir ),
+                                Q_ARG ( QString, logs_dir ) );
 }
 
 // --------------------------------------------------------------------------------------------------------------------
 
-void bot_katagodots_manager::do_init ( const QString& app_path, const QString& katagodots_path )
+void bot_katagodots_manager::do_init ( const QString& app_dir, const QString& data_dir, const QString& models_dir, const QString& logs_dir )
 {
-    m_app_path = app_path;
-    m_katagodots_path = katagodots_path;
-    m_model_file_path = app_path + QDir::separator () + "model.bin.gz";
-    m_config_file_path = app_path + QDir::separator () + "config.cfg";
+    m_app_dir = app_dir;
+    m_data_dir = data_dir;
+    m_models_dir = models_dir;
+    m_logs_dir = logs_dir;
+    m_katagodots_dir = app_dir + QDir::separator () + "katagodots";
+    m_config_file_path = data_dir + QDir::separator () + "katagodots.cfg";
 
     m_process = std::unique_ptr < QProcess > ( new QProcess () );
 
@@ -140,18 +168,21 @@ void bot_katagodots_manager::do_init ( const QString& app_path, const QString& k
     //                                        | FOREGROUND_INTENSITY;
     // });
 #endif
-
     m_process->setProcessChannelMode ( QProcess::MergedChannels );
     m_process->setInputChannelMode ( QProcess::ManagedInputChannel );
 }
 
 void bot_katagodots_manager::do_save_config ( const data_katagodots_config& config )
 {
-    QMutexLocker locker ( m_mutex_lock_data.get () );
-    m_config = config;
+    QByteArray file_data;
 
-    QByteArray file_data = common_io::read_file_data ( m_config_file_path );
-    m_config.replace_values ( file_data );
+    {
+        QMutexLocker locker ( m_mutex_lock_data.get () );
+        m_config = config;
+
+        file_data = common_io::read_file_data ( m_config_file_path );
+        m_config.replace_values ( file_data );
+    }
 
     common_io::save_file_data ( m_config_file_path, file_data );
 }
@@ -164,20 +195,53 @@ void bot_katagodots_manager::do_load_config ()
 
 void bot_katagodots_manager::do_restart ()
 {
-    QString katago_file_name = "katago.exe";
-    QString file_path = m_katagodots_path + QDir::separator () + katago_file_name;
-
-    DEBUG ( QString ( "start %1" ).arg ( file_path ) );
-
     force_stop ();
 
     lock ();
 
-    m_process->start ( file_path,
-        QStringList ()
-            << "gtp"
-            << "-model" << m_model_file_path
-            << "-config" << m_config_file_path );
+    QString model_file_path;
+
+    {
+        QMutexLocker locker ( m_mutex_lock_data.get () );
+
+        fill_models_list ();
+
+        if ( m_selected_model.isEmpty () || !contains_model ( m_selected_model ) )
+            select_last_model ();
+
+        model_file_path = m_models_dir + QDir::separator () + m_selected_model;
+    }
+
+    if ( !QFile ( model_file_path ).exists () )
+    {
+        WARNING ( QString ( "does not exist: %1" ).arg ( model_file_path ) );
+        return;
+    }
+
+    if ( !QFile ( m_config_file_path ).exists () )
+    {
+        WARNING ( QString ( "does not exist: %1" ).arg ( m_config_file_path ) );
+        return;
+    }
+
+    QString file_path = m_katagodots_dir + QDir::separator () + "katago.exe";
+    QStringList args = QStringList ()
+        << "gtp"
+        << "-model" << model_file_path
+        << "-config" << m_config_file_path;
+
+
+    if ( !QFile ( file_path ).exists () )
+    {
+        WARNING ( QString ( "does not exist: %1" ).arg ( file_path ) );
+        return;
+    }
+
+    DEBUG ( QString ( "start %1 %2" ).arg ( file_path, args.join ( ' ' ) ) );
+    DEBUG ( QString ( "working directory: %1" ).arg ( m_logs_dir ) );
+
+    m_process->setWorkingDirectory ( m_logs_dir );
+    m_process->start ( file_path, args );
 
     if ( !m_process->waitForStarted () )
     {
@@ -186,9 +250,26 @@ void bot_katagodots_manager::do_restart ()
     }
 }
 
+void bot_katagodots_manager::do_set_model ( const QString& model_name )
+{
+    {
+        QMutexLocker locker ( m_mutex_lock_data.get () );
+
+        if ( m_selected_model == model_name )
+            return;
+
+        m_selected_model = model_name;
+    }
+
+    Q_EMIT on_selected_model_changed ();
+
+    do_restart ();
+}
+
 void bot_katagodots_manager::do_set_battle_rules ( const data_bot_battle_rules& battle_rules )
 {
     send_text ( QString ( "boardsize %1:%2" ).arg ( battle_rules.size_width ).arg ( battle_rules.size_height ), true /*to_lock*/ );
+    send_text ( QString ( "kata-set-rules notago" ), true /*to_lock*/ );
     send_text ( QString ( "kata-set-rule dotsCaptureEmptyBase %1" ).arg ( battle_rules.use_capture_empty ? "true" : "false" ), true /*to_lock*/ );
     send_text ( QString ( "kata-set-rule suicide %1" ).arg ( battle_rules.use_capture_empty ? "false" : "true" ), true /*to_lock*/ );
     send_text ( QString ( "komi %1" ).arg ( battle_rules.use_no_draw ? "0.5" : "0" ), true /*to_lock*/ );
@@ -235,8 +316,11 @@ void bot_katagodots_manager::do_finished ()
 {
     DEBUG ( "finished" );
 
-    QMutexLocker locker ( m_mutex_lock_data.get () );
-    m_is_ready_to_play = false;
+    {
+        QMutexLocker locker ( m_mutex_lock_data.get () );
+        m_is_ready_to_play = false;
+    }
+
     clear_commands ();
     unlock ();
 
@@ -247,8 +331,10 @@ void bot_katagodots_manager::do_error ( QProcess::ProcessError error )
 {
     WARNING ( "error" << error );
 
-    QMutexLocker locker ( m_mutex_lock_data.get () );
-    m_is_ready_to_play = false;
+    {
+        QMutexLocker locker ( m_mutex_lock_data.get () );
+        m_is_ready_to_play = false;
+    }
 
     Q_EMIT on_ready_to_play_changed ();
 }
@@ -276,15 +362,54 @@ void bot_katagodots_manager::do_ready_read ()
     {
         DEBUG ( "is ready to play" );
 
-        QMutexLocker locker ( m_mutex_lock_data.get () );
-        m_is_ready_to_play = true;
+        {
+            QMutexLocker locker ( m_mutex_lock_data.get () );
+            m_is_ready_to_play = true;
+        }
 
         unlock_and_send_next ();
+
+        send_text ( QString ( "info" ), true /*to_lock*/ );
 
         Q_EMIT on_ready_to_play_changed ();
     }
 
-    else if ( m_current_command_sent == "kata-set-rule" || m_current_command_sent == "komi" || m_current_command_sent == "set_position" || m_current_command_sent == "boardsize" )
+    else if ( m_current_command_sent == "info" )
+    {
+        m_current_command_sent.clear ();
+
+        message = message.replace ( "\r\n", "" );
+
+        if ( message.contains ( "=" ) )
+        {
+            message = message.replace ( "= ", "" );
+
+            QStringList data = message.split ( ',' );
+
+            message.clear ();
+
+            if ( data.count () == 9 )
+            {
+                message = QString ( "Powered by <b>%1</b> - <b>%2</b> - [ %4 ]<br>Build Commit: <b>%3</b><br>Max Size: <b>%6</b>x<b>%7</b>, Backend: <b>%5</b>, Build Type: <b>%8</b><br>Model: <b>%9</b>" )
+                            .arg ( data [ 0 ], data [ 1 ], data [ 2 ], data [ 3 ], data [ 4 ], data [ 5 ], data [ 6 ], data [ 7 ], data [ 8 ] );
+            }
+
+            {
+                QMutexLocker locker ( m_mutex_lock_data.get () );
+                m_info = message;
+            }
+
+            Q_EMIT on_info ();
+
+            unlock_and_send_next ();
+        }
+    }
+
+    else if ( m_current_command_sent == "kata-set-rule" ||
+              m_current_command_sent == "kata-set-rules" ||
+              m_current_command_sent == "komi" ||
+              m_current_command_sent == "set_position" ||
+              m_current_command_sent == "boardsize" )
     {
         if ( message.contains ( "=" ) )
         {
@@ -386,17 +511,17 @@ void bot_katagodots_manager::send_text ( const QString& text, bool to_lock  )
 
     m_process->write ( ( text + "\n" ).toLatin1 () );
 
-    if ( !m_process->waitForBytesWritten ( 3000 ) )
+    if ( !m_process->waitForBytesWritten ( 30000 ) )
     {
-        WARNING ( "waitForBytesWritten - 3000" );
-        return; // need restart
+        WARNING ( "waitForBytesWritten - 30000" );
     }
 
-    if ( !m_process->waitForReadyRead ( 3000 ) )
+    if ( !m_process->waitForReadyRead ( 30000 ) )
     {
-        WARNING ( "waitForReadyRead - 3000" );
-        return; // need restart
+        WARNING ( "waitForReadyRead - 30000" );
     }
+
+    Q_EMIT m_process->readyRead ();
 
     if ( !is_locked () )
         send_next ();
@@ -450,3 +575,41 @@ void bot_katagodots_manager::clear_commands ()
 }
 
 // --------------------------------------------------------------------------------------------------------------------
+
+void bot_katagodots_manager::fill_models_list ()
+{
+    m_models.clear ();
+
+    QDir dir ( m_models_dir );
+
+    foreach ( const QFileInfo& file_info, dir.entryInfoList ( QDir::Dirs | QDir::Files | QDir::NoDotAndDotDot ) )
+        m_models.push_back ( file_info.fileName () );
+
+    Q_EMIT on_models_list_changed ();
+}
+
+void bot_katagodots_manager::select_last_model ()
+{
+    if ( m_models.empty () )
+        return;
+
+    m_selected_model = m_models.back ();
+
+    Q_EMIT on_selected_model_changed ();
+}
+
+bool bot_katagodots_manager::contains_model ( const QString& model_name )
+{
+    auto it = find_model ( model_name );
+
+    return it != std::end ( m_models );
+}
+
+std::vector < QString >::iterator bot_katagodots_manager::find_model ( const QString& model_name )
+{
+    return std::find_if ( m_models.begin (), m_models.end (),
+                          [ &model_name ] ( const QString& model ) -> bool
+    {
+        return model == model_name;
+    } );
+}

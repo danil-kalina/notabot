@@ -10,6 +10,7 @@
 
 #include <QSettings>
 #include <QDebug>
+#include <QFile>
 
 #define DEBUG( debug ) qDebug ().noquote () << "settings ::" << debug
 #define WARNING( debug ) qWarning ().noquote () << "settings ::" << debug
@@ -20,6 +21,9 @@ app_settings::app_settings ()
     m_storage->set_file_path ( core::paths ()->settings_path );
 
     initialize ();
+
+    if ( !QFile ( core::paths ()->settings_path ).exists () )
+        save ();
 }
 
 app_settings::~app_settings ()

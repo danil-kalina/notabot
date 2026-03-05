@@ -5,9 +5,11 @@
 #include "core_bot.h"
 #include "bot_client_app_manager.h"
 #include "bot_katagodots_manager.h"
+#include "app_settings_connection.h"
 
 #include <windows.h>
 #include <QCoreApplication>
+#include <QCommandLineParser>
 #include <QTimer>
 #include <iostream>
 #include <future> // For std::async
@@ -52,10 +54,22 @@ int main ( int argc, char *argv[] )
     exit_timer.start ();
 
     core::initialize ();
+
+    QCommandLineParser parser;
+    QCommandLineOption port_option ( QStringList () << "p" << "port", "server port", "port" );
+    QCommandLineOption secret_option ( QStringList () << "s" << "secret", "sercet sentence", "secret" );
+    parser.addOption ( port_option );
+    parser.addOption ( secret_option );
+    parser.process ( app );
+
+    if ( parser.isSet ( port_option ) )
+        core::settings_connection ()->bot_port = parser.value ( port_option );
+    if ( parser.isSet ( secret_option ) )
+        core::settings_connection ()->bot_secret_sentence = parser.value ( secret_option );
+
     core_bot::initialize ();
 
     core_bot::app ()->start ();
-    core_bot::katagodots ()->start ();
 
     return app.exec ();
 }

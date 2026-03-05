@@ -7,6 +7,7 @@
 #include "bot_state.h"
 #include "bot_client_app_manager.h"
 #include "bot_katagodots_manager.h"
+#include "data_bot_battle_rules.h"
 
 #include <QTimer>
 
@@ -86,8 +87,6 @@ void bot_client_playing_manager::do_state_changed ( bot_state state )
         m_generated_dot.clear ();
 
         disconnect_signals ();
-
-        core_bot::katagodots ()->restart ();
     }
 }
 

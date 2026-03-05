@@ -41,6 +41,10 @@ void bot_client_app_manager::init ()
 
     add_command ( m_command_welcome = new welcome_bot_command () );
     add_command ( m_command_ready = new ready_bot_command () );
+    add_command ( m_command_info = new info_bot_command () );
+    add_command ( m_command_models_list = new models_list_bot_command () );
+    add_command ( m_command_selected_model = new selected_model_bot_command () );
+    add_command ( m_command_restart_katagodots = new restart_katagodots_command () );
     add_command ( m_command_use_text_protocol = new use_text_protocol_bot_command () );
     add_command ( m_command_use_binary_protocol = new use_binary_protocol_bot_command () );
     add_command ( m_command_ping = new ping_bot_command () );
@@ -52,7 +56,12 @@ void bot_client_app_manager::init ()
     add_command ( m_command_my_battle_rules = new my_battle_rules_bot_command () );
     add_command ( m_command_my_battle_challenges = new my_battle_challenges_bot_command () );
     add_command ( m_command_my_battle_demo_challenges = new my_battle_demo_challenges_bot_command () );
-    add_command ( m_command_my_battle_show_game_board = new my_battle_show_game_board_bot_command ()  );
+    add_command ( m_command_my_battle_show_game_board = new my_battle_show_game_board_bot_command () );
+
+    add_command ( m_command_my_battle_allow_resize_board = new my_battle_allow_resize_board_bot_command () );
+    add_command ( m_command_my_battle_allow_change_start_position = new my_battle_allow_change_start_position_bot_command () );
+    add_command ( m_command_my_battle_allow_change_time = new my_battle_allow_change_time_bot_command () );
+    add_command ( m_command_my_battle_allow_change_number_of_dots_to_win = new my_battle_allow_change_number_of_dots_to_win_bot_command () );
 
     m_timer_ping = std::unique_ptr < QTimer > ( new QTimer () );
     m_timer_ping->setInterval ( 15000 );
@@ -61,6 +70,8 @@ void bot_client_app_manager::init ()
     m_battle_rules = std::unique_ptr < data_bot_battle_rules > ( new data_bot_battle_rules () );
 
     connect ( m_command_welcome, &simple_bot_command::on_string_from_server, this, &bot_client_app_manager::do_welcome );
+    connect ( m_command_selected_model, &simple_bot_command::on_string_from_server, this, &bot_client_app_manager::do_set_model );
+    connect ( m_command_restart_katagodots, &simple_bot_command::on_request_from_server, this, &bot_client_app_manager::do_restart_katagodots );
     connect ( m_command_me_authenticated, &simple_bot_command::on_request_from_server, this, &bot_client_app_manager::do_me_authenticated );
     connect ( m_command_me_diconnected, &simple_bot_command::on_request_from_server, this, &bot_client_app_manager::do_me_diconnected );
     connect ( m_command_app_state, &simple_bot_command::on_string_from_server, this, &bot_client_app_manager::do_app_state );
@@ -70,11 +81,19 @@ void bot_client_app_manager::init ()
     connect ( m_command_my_battle_demo_challenges, &simple_bot_command::on_string_from_server, this, &bot_client_app_manager::do_my_battle_demo_challenges );
     connect ( m_command_my_battle_show_game_board, &simple_bot_command::on_string_from_server, this, &bot_client_app_manager::do_my_battle_show_game_board );
 
+    connect ( m_command_my_battle_allow_resize_board, &simple_bot_command::on_string_from_server, this, &bot_client_app_manager::do_my_battle_allow_resize_board );
+    connect ( m_command_my_battle_allow_change_start_position, &simple_bot_command::on_string_from_server, this, &bot_client_app_manager::do_my_battle_allow_change_start_position );
+    connect ( m_command_my_battle_allow_change_time, &simple_bot_command::on_string_from_server, this, &bot_client_app_manager::do_my_battle_allow_change_time );
+    connect ( m_command_my_battle_allow_change_number_of_dots_to_win, &simple_bot_command::on_string_from_server, this, &bot_client_app_manager::do_my_battle_allow_change_number_of_dots_to_win );
+
     connect ( core_bot::client (), &bot_client_manager::on_connected, this, &bot_client_app_manager::do_connected );
     connect ( core_bot::client (), &bot_client_manager::on_disconnected, this, &bot_client_app_manager::do_disconnected );
     connect ( core_bot::client (), &bot_client_manager::on_error, this, &bot_client_app_manager::do_disconnected );
     connect ( m_timer_ping.get (), &QTimer::timeout, this, &bot_client_app_manager::do_timer_ping );
     connect ( core_bot::katagodots (), &bot_katagodots_manager::on_ready_to_play_changed, this, &bot_client_app_manager::do_bot_ready_to_play );
+    connect ( core_bot::katagodots (), &bot_katagodots_manager::on_info, this, &bot_client_app_manager::do_info );
+    connect ( core_bot::katagodots (), &bot_katagodots_manager::on_models_list_changed, this, &bot_client_app_manager::do_models_list );
+    connect ( core_bot::katagodots (), &bot_katagodots_manager::on_selected_model_changed, this, &bot_client_app_manager::do_selected_model );
 }
 
 void bot_client_app_manager::start ()
@@ -175,11 +194,57 @@ void bot_client_app_manager::do_bot_ready_to_play ()
     update_current_state ();
 }
 
+void bot_client_app_manager::do_info ()
+{
+    m_command_info->send_string ( core_bot::katagodots ()->get_info () );
+}
+
+void bot_client_app_manager::do_models_list ()
+{
+    QStringList list;
+    for ( const QString& model_name : core_bot::katagodots ()->get_models_list () )
+        list.append ( model_name );
+
+    m_command_models_list->send_string ( list.join ( '|' ) );
+}
+
+void bot_client_app_manager::do_selected_model ()
+{
+    m_command_selected_model->send_string ( core_bot::katagodots ()->get_selected_model () );
+}
+
+void bot_client_app_manager::do_set_model ( const QString& value )
+{
+    core_bot::katagodots ()->set_model ( value );
+}
+
 void bot_client_app_manager::do_welcome ( const QString& /*value*/ )
 {
     m_command_use_text_protocol->send_request ();
     m_command_welcome->send_string ( core::settings_connection ()->bot_name );
     m_command_ready->send_string ( QVariant ( core_bot::katagodots ()->is_ready_to_play () ).toString () );
+    m_command_info->send_string ( core_bot::katagodots ()->get_info () );
+
+    do_models_list ();
+    do_selected_model ();
+}
+
+void bot_client_app_manager::do_restart_katagodots ()
+{
+    core_bot::katagodots ()->load_config ();
+    data_katagodots_config config = core_bot::katagodots ()->get_config ();
+
+    data_bot_battle_rules* default_battle_rules = core_bot::app ()->get_battle_rules ();
+
+    if ( config.default_board_x_size != default_battle_rules->size_width || config.default_board_y_size != default_battle_rules->size_height )
+    {
+        config.default_board_x_size = default_battle_rules->size_width;
+        config.default_board_y_size = default_battle_rules->size_height;
+
+        core_bot::katagodots ()->save_config ( config );
+    }
+
+    core_bot::katagodots ()->restart ();
 }
 
 void bot_client_app_manager::do_me_authenticated ()
@@ -237,6 +302,26 @@ void bot_client_app_manager::do_my_battle_demo_challenges ( const QString& value
 void bot_client_app_manager::do_my_battle_show_game_board ( const QString& value )
 {
     m_app_state->katagodots_show_game_board = QVariant ( value ).toBool ();
+}
+
+void bot_client_app_manager::do_my_battle_allow_resize_board ( const QString& value )
+{
+    m_app_state->allow_rules_change_size = QVariant ( value ).toBool ();
+}
+
+void bot_client_app_manager::do_my_battle_allow_change_start_position ( const QString& value )
+{
+    m_app_state->allow_rules_change_start_position = QVariant ( value ).toBool ();
+}
+
+void bot_client_app_manager::do_my_battle_allow_change_time ( const QString& value )
+{
+    m_app_state->allow_rules_change_time = QVariant ( value ).toBool ();
+}
+
+void bot_client_app_manager::do_my_battle_allow_change_number_of_dots_to_win ( const QString& value )
+{
+    m_app_state->allow_rules_change_dots_capture = QVariant ( value ).toBool ();
 }
 
 // --------------------------------------------------------------------------------------------------------------------

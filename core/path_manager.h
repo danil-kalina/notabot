@@ -28,6 +28,8 @@ public:
     QString logs_dir;
     QString logs_path;
 
+    QString models_dir;
+
     QString settings_path;
 
 };

@@ -50,8 +50,13 @@ private slots:
     void do_connected ();
     void do_disconnected ();
     void do_bot_ready_to_play ();
+    void do_info ();
+    void do_models_list ();
+    void do_selected_model ();
+    void do_set_model ( const QString& value );
 
     void do_welcome ( const QString& value );
+    void do_restart_katagodots ();
     void do_me_authenticated ();
     void do_me_diconnected ();
     void do_app_state ( const QString& value );
@@ -60,6 +65,11 @@ private slots:
     void do_my_battle_challenges ( const QString& value );
     void do_my_battle_demo_challenges ( const QString& value );
     void do_my_battle_show_game_board ( const QString& value );
+
+    void do_my_battle_allow_resize_board ( const QString& value );
+    void do_my_battle_allow_change_start_position ( const QString& value );
+    void do_my_battle_allow_change_time ( const QString& value );
+    void do_my_battle_allow_change_number_of_dots_to_win ( const QString& value );
 
 private:
     void update_current_state ();
@@ -70,6 +80,10 @@ private:
 private:
     welcome_bot_command* m_command_welcome;
     ready_bot_command* m_command_ready;
+    info_bot_command* m_command_info;
+    models_list_bot_command* m_command_models_list;
+    selected_model_bot_command* m_command_selected_model;
+    restart_katagodots_command* m_command_restart_katagodots;
 
     use_text_protocol_bot_command* m_command_use_text_protocol;
     use_binary_protocol_bot_command* m_command_use_binary_protocol;
@@ -86,6 +100,11 @@ private:
     my_battle_challenges_bot_command* m_command_my_battle_challenges;
     my_battle_demo_challenges_bot_command* m_command_my_battle_demo_challenges;
     my_battle_show_game_board_bot_command* m_command_my_battle_show_game_board;
+
+    my_battle_allow_resize_board_bot_command* m_command_my_battle_allow_resize_board;
+    my_battle_allow_change_start_position_bot_command* m_command_my_battle_allow_change_start_position;
+    my_battle_allow_change_time_bot_command* m_command_my_battle_allow_change_time;
+    my_battle_allow_change_number_of_dots_to_win_bot_command* m_command_my_battle_allow_change_number_of_dots_to_win;
 
     std::unique_ptr < QTimer > m_timer_ping;
 

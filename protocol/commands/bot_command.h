@@ -10,6 +10,10 @@ enum class bot_command
 
     welcome,
     ready,
+    info,
+    models_list,
+    selected_model,
+    restart_katagodots,
 
     use_text_protocol,
     use_binary_protocol,
@@ -26,6 +30,12 @@ enum class bot_command
     my_battle_challenges,
     my_battle_demo_challenges,
     my_battle_show_game_board,
+
+    my_battle_allow_resize_board,
+    my_battle_allow_change_start_position,
+    my_battle_allow_change_time,
+    my_battle_allow_change_number_of_dots_to_win,
+
     player_challenge,
 
     setup_battle_rules,

@@ -32,6 +32,9 @@ void initialize ()
 
     g_bot_client_manager->add_hidden_command ( bot_command::ping );
     g_bot_client_manager->add_hidden_command ( bot_command::pong );
+
+    g_bot_katagodots_manager->start ();
+    g_bot_katagodots_manager->restart ();
 }
 
 void destroy ()
