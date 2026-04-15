@@ -11,10 +11,10 @@
 #include <QtWebSockets/QWebSocket>
 #include <QDebug>
 
-#define DEBUG( debug ) qDebug ().noquote ()     << "<----->" << debug
-#define WARNING( debug ) qWarning ().noquote () << "<----->" << debug
-#define DEBUG_R( debug ) qDebug ().noquote ()   << "<- R ->" << debug
-#define DEBUG_S( debug ) qDebug ().noquote ()   << "<- S ->" << debug
+#define DEBUG( debug ) qDebug ().noquote ()     << "<!>" << debug
+#define WARNING( debug ) qWarning ().noquote () << "<!>" << debug
+#define DEBUG_R( debug ) qDebug ().noquote ()   << "<!> <-" << debug
+#define DEBUG_S( debug ) qDebug ().noquote ()   << "<!> ->" << debug
 
 bot_client_manager::bot_client_manager ()
     : QObject ()

@@ -74,7 +74,7 @@ private:
     void clear_commands ();
 
 private slots:
-    void do_init ( const QString& app_dir, const QString& data_dir, const QString& models_dir, const QString& logs_dir );
+    void do_init ( const QString& app_dir, const QString& data_dir, const QString& models_dir, const QString& logs_dir, const QString& selected_model );
     void do_save_config ( const data_katagodots_config& config );
     void do_load_config ();
 

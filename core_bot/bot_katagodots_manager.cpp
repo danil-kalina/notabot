@@ -6,6 +6,7 @@
 
 #include "core.h"
 #include "path_manager.h"
+#include "app_settings_connection.h"
 
 #include "data_bot_battle_rules.h"
 #include "data_bot_start_position.h"
@@ -133,16 +134,19 @@ void bot_katagodots_manager::init ()
     QString models_dir = core::paths ()->models_dir;
     QString logs_dir = core::paths ()->logs_dir;
 
+    QString selected_model = core::settings_connection ()->selected_model;
+
     QMetaObject::invokeMethod ( this, "do_init", Qt::BlockingQueuedConnection,
                                 Q_ARG ( QString, app_dir ),
                                 Q_ARG ( QString, data_dir ),
                                 Q_ARG ( QString, models_dir ),
-                                Q_ARG ( QString, logs_dir ) );
+                                Q_ARG ( QString, logs_dir ),
+                                Q_ARG ( QString, selected_model ) );
 }
 
 // --------------------------------------------------------------------------------------------------------------------
 
-void bot_katagodots_manager::do_init ( const QString& app_dir, const QString& data_dir, const QString& models_dir, const QString& logs_dir )
+void bot_katagodots_manager::do_init ( const QString& app_dir, const QString& data_dir, const QString& models_dir, const QString& logs_dir, const QString& selected_model )
 {
     m_app_dir = app_dir;
     m_data_dir = data_dir;
@@ -151,7 +155,11 @@ void bot_katagodots_manager::do_init ( const QString& app_dir, const QString& da
     m_katagodots_dir = app_dir + QDir::separator () + "katagodots";
     m_config_file_path = data_dir + QDir::separator () + "katagodots.cfg";
 
+    m_selected_model = selected_model;
+
     m_process = std::unique_ptr < QProcess > ( new QProcess () );
+
+    connect ( this, &QThread::finished, this, [ this ] () { force_stop (); }, Qt::DirectConnection );
 
     connect ( m_process.get (), &QProcess::started, this, &bot_katagodots_manager::do_started );
     connect ( m_process.get (), &QProcess::finished, this, &bot_katagodots_manager::do_finished );
@@ -297,6 +305,8 @@ void bot_katagodots_manager::do_set_move ( const data_bot_dot& dot )
 
 void bot_katagodots_manager::do_gen_move ( const data_bot_dot& dot )
 {
+    // send_text ( QString ( "kata-analyze %1 minmoves 5" ).arg ( get_player_team ( dot ) ), true /*to_lock*/ );
+    // send_text ( QString ( "kata-analyze W maxmoves 5" ), true /*to_lock*/ );
     send_text ( QString ( "genmove %1" ).arg ( get_player_team ( dot ) ), true /*to_lock*/ );
 }
 
@@ -354,9 +364,9 @@ void bot_katagodots_manager::do_ready_read ()
 
     QString debug_message = message;
 
-    debug_message.replace ( "\r\n", "\r\n< " );
+    debug_message.replace ( "\r\n", "\nkatago | " );
 
-    qDebug ().noquote () << "<" << debug_message;
+    qDebug ().noquote () << "katago | " + debug_message;
 
     if ( message.contains ( "GTP ready, beginning main protocol loop" ) )
     {
@@ -369,6 +379,7 @@ void bot_katagodots_manager::do_ready_read ()
 
         unlock_and_send_next ();
 
+        send_text ( QString ( "list_commands" ), false /*to_lock*/ );
         send_text ( QString ( "info" ), true /*to_lock*/ );
 
         Q_EMIT on_ready_to_play_changed ();
@@ -468,6 +479,18 @@ void bot_katagodots_manager::do_ready_read ()
             unlock_and_send_next ();
         }
     }
+
+    else if ( m_current_command_sent == "kata-analyze" )
+    {
+        m_current_command_sent.clear ();
+
+        message = message.replace ( "\r\n", "" );
+
+        if ( message.contains ( "=" ) )
+        {
+            unlock_and_send_next ();
+        }
+    }
 }
 
 // --------------------------------------------------------------------------------------------------------------------
@@ -507,7 +530,7 @@ void bot_katagodots_manager::send_text ( const QString& text, bool to_lock  )
     else
         m_current_command_sent = text;
 
-    qDebug ().noquote () << ">" << text;
+    qDebug ().noquote () << "katago | " + text;
 
     m_process->write ( ( text + "\n" ).toLatin1 () );
 

@@ -12,7 +12,6 @@ HEADERS += \
     $$PWD/common_io.h \
     $$PWD/core.h \
     $$PWD/path_manager.h \
-    $$PWD/singleton.h \
 
 SOURCES += \
     $$PWD/logs/debug_stream.cpp \

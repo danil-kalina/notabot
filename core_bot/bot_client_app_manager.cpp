@@ -4,6 +4,7 @@
 #include "app_defines.h"
 
 #include "core.h"
+#include "app_settings.h"
 #include "app_settings_connection.h"
 
 #include "core_bot.h"
@@ -14,6 +15,11 @@
 #include "data_bot_battle_rules.h"
 
 #include <QTimer>
+
+#ifdef Q_OS_WIN
+#include <windows.h>
+#include "version.h"
+#endif
 
 #define DEBUG( debug ) qDebug ().noquote () << "app ::" << debug
 #define WARNING( debug ) qWarning ().noquote () << "app ::" << debug
@@ -211,6 +217,9 @@ void bot_client_app_manager::do_models_list ()
 void bot_client_app_manager::do_selected_model ()
 {
     m_command_selected_model->send_string ( core_bot::katagodots ()->get_selected_model () );
+
+    core::settings_connection ()->selected_model = core_bot::katagodots ()->get_selected_model ();
+    core::settings ()->save ();
 }
 
 void bot_client_app_manager::do_set_model ( const QString& value )
@@ -261,6 +270,11 @@ void bot_client_app_manager::do_me_diconnected ()
 void bot_client_app_manager::do_app_state ( const QString& value )
 {
     m_app_state->set_json ( value );
+
+#ifdef Q_OS_WIN
+    m_console_title = QString ( "%1 - %2" ).arg ( APP_PRODUCT_NAME, m_app_state->player_name );
+    SetConsoleTitle ( m_console_title.toStdWString ().c_str () );
+#endif
 
     update_current_state ();
 }

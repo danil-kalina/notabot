@@ -114,6 +114,8 @@ private:
     std::unique_ptr < data_bot_app_state > m_app_state;
     std::unique_ptr < data_bot_battle_rules > m_battle_rules;
 
+    QString m_console_title;
+
 };
 
 #endif

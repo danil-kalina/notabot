@@ -14,6 +14,8 @@ public:
     QString	bot_secret_sentence;
     QString	bot_name;
 
+    QString selected_model;
+
 public:
     QString	bot_host_default;
     QString	bot_port_default;
@@ -33,6 +35,8 @@ public:
         ADD_PARAM ( bot_port, bot_port_default );
         ADD_PARAM ( bot_secret_sentence, bot_secret_sentence_default );
         ADD_PARAM ( bot_name, bot_name_default );
+
+        ADD_PARAM ( selected_model, "" );
     }
 };
 
