@@ -8,7 +8,7 @@ TARGET = "notabot"
 }
 
 TEMPLATE = app
-DESTDIR = ../bin
+DESTDIR = ../bin_app
 
 QT += core
 QT += websockets
