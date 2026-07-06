@@ -534,14 +534,14 @@ void bot_katagodots_manager::send_text ( const QString& text, bool to_lock  )
 
     m_process->write ( ( text + "\n" ).toLatin1 () );
 
-    if ( !m_process->waitForBytesWritten ( 30000 ) )
+    if ( !m_process->waitForBytesWritten ( m_secs_wait * 1000 ) )
     {
-        WARNING ( "waitForBytesWritten - 30000" );
+        WARNING ( "waitForBytesWritten - " << m_secs_wait << "secs" );
     }
 
-    if ( !m_process->waitForReadyRead ( 30000 ) )
+    if ( !m_process->waitForReadyRead (  m_secs_wait * 1000 ) )
     {
-        WARNING ( "waitForReadyRead - 30000" );
+        WARNING ( "waitForReadyRead - " << m_secs_wait << "secs" );
     }
 
     Q_EMIT m_process->readyRead ();

@@ -110,6 +110,8 @@ private:
     QString m_katagodots_dir;
     QString m_config_file_path;
 
+    const int m_secs_wait = 60; // 60 secs
+
     bool m_is_locked = false;
     std::queue < std::pair < QString, bool > > m_commands;
 
