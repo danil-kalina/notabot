@@ -401,8 +401,22 @@ void bot_katagodots_manager::do_ready_read ()
 
             if ( data.count () == 9 )
             {
-                message = QString ( "Powered by <b>%1</b> - <b>%2</b> - [ %4 ]<br>Build Commit: <b>%3</b><br>Max Size: <b>%6</b>x<b>%7</b>, Backend: <b>%5</b>, Build Type: <b>%8</b><br>Model: <b>%9</b>" )
-                            .arg ( data [ 0 ], data [ 1 ], data [ 2 ], data [ 3 ], data [ 4 ], data [ 5 ], data [ 6 ], data [ 7 ], data [ 8 ] );
+                // message = QString ( "Powered by <b>%1</b> - <b>%2</b> - [ %4 ]<br>Build Commit: <b>%3</b><br>Max Size: <b>%6</b>x<b>%7</b>, Backend: <b>%5</b>, Build Type: <b>%8</b><br>Model: <b>%9</b>" )
+                //             .arg ( data [ 0 ], data [ 1 ], data [ 2 ], data [ 3 ], data [ 4 ], data [ 5 ], data [ 6 ], data [ 7 ], data [ 8 ] );
+                // message = QString ( "Powered by <b>%1</b> - <b>%2</b> - [ %4 ]<br><br>Max Size: <b>%6</b>x<b>%7</b>, Backend: <b>%5</b>, Build Type: <b>%8</b><br>Model: <b>%9</b>" )
+                //             .arg ( data [ 0 ], data [ 1 ], data [ 2 ], data [ 3 ], data [ 4 ], data [ 5 ], data [ 6 ], data [ 7 ], data [ 8 ] );
+
+                message = QString ( "Powered by <b>%1</b> <b>%2</b>, Size: <b>%6</b>x<b>%7</b><br>Model: <b>%9</b>" )
+                    .arg (
+                        data [ 0 ],
+                        data [ 1 ],
+                        data [ 2 ],
+                        data [ 3 ],
+                        data [ 4 ],
+                        data [ 5 ],
+                        data [ 6 ],
+                        data [ 7 ],
+                        data [ 8 ] );
             }
 
             {
