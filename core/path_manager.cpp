@@ -6,7 +6,7 @@
 #include "common_io.h"
 #include "version.h"
 
-#include <QGuiApplication>
+#include <QCoreApplication>
 #include <QDebug>
 #include <QDir>
 #include <QFileInfo>

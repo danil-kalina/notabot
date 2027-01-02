@@ -240,19 +240,8 @@ void bot_client_app_manager::do_welcome ( const QString& /*value*/ )
 
 void bot_client_app_manager::do_restart_katagodots ()
 {
-    core_bot::katagodots ()->load_config ();
-    data_katagodots_config config = core_bot::katagodots ()->get_config ();
-
     data_bot_battle_rules* default_battle_rules = core_bot::app ()->get_battle_rules ();
-
-    if ( config.default_board_x_size != default_battle_rules->size_width || config.default_board_y_size != default_battle_rules->size_height )
-    {
-        config.default_board_x_size = default_battle_rules->size_width;
-        config.default_board_y_size = default_battle_rules->size_height;
-
-        core_bot::katagodots ()->save_config ( config );
-    }
-
+    core_bot::katagodots ()->apply_default_board_size ( default_battle_rules->size_width, default_battle_rules->size_height );
     core_bot::katagodots ()->restart ();
 }
 

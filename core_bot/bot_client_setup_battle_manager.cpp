@@ -104,7 +104,7 @@ void bot_client_setup_battle_manager::do_state_changed ( bot_state state )
         m_current_battle_rules = m_battle_rules;
 
         if ( !m_battle_rules.use_fixed_size ||
-             ( !m_battle_rules.use_fixed_size && ( m_battle_rules.size_width > 39 || m_battle_rules.size_height > 32 ) ) )
+             m_battle_rules.size_width > 39 || m_battle_rules.size_height > 32 )
         {
             WARNING ( "infinite board size and size more 39:32 - not supported yet" );
 
@@ -252,17 +252,7 @@ void bot_client_setup_battle_manager::do_send_i_am_ready ()
 
 void bot_client_setup_battle_manager::do_battle_start ( const QString& value )
 {
-    core_bot::katagodots ()->load_config ();
-    data_katagodots_config config = core_bot::katagodots ()->get_config ();
-
-    if ( config.default_board_x_size != m_current_battle_rules.size_width || config.default_board_y_size != m_current_battle_rules.size_height )
-    {
-        config.default_board_x_size = m_current_battle_rules.size_width;
-        config.default_board_y_size = m_current_battle_rules.size_height;
-
-        core_bot::katagodots ()->save_config ( config );
-        core_bot::katagodots ()->restart ();
-    }
+    core_bot::katagodots ()->prepare_board_size ( m_current_battle_rules.size_width, m_current_battle_rules.size_height );
 
     data_bot_start_position start_position;
     start_position.set_json ( value );

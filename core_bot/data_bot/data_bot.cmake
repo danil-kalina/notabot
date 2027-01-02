@@ -19,6 +19,7 @@ target_sources(${MY_TARGET} PRIVATE
     "${DATA_BOT_MODULE_DIR}/data_bot_setup_battle_player_status.h"
     "${DATA_BOT_MODULE_DIR}/data_bot_start_position.h"
     "${DATA_BOT_MODULE_DIR}/data_katagodots_config.h"
+    "${DATA_BOT_MODULE_DIR}/data_oppai_config.h"
 
     # Исходники (SOURCES)
     "${DATA_BOT_MODULE_DIR}/bot_state.cpp"
@@ -30,4 +31,5 @@ target_sources(${MY_TARGET} PRIVATE
     "${DATA_BOT_MODULE_DIR}/data_bot_setup_battle_player_status.cpp"
     "${DATA_BOT_MODULE_DIR}/data_bot_start_position.cpp"
     "${DATA_BOT_MODULE_DIR}/data_katagodots_config.cpp"
+    "${DATA_BOT_MODULE_DIR}/data_oppai_config.cpp"
 )

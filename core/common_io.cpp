@@ -5,7 +5,6 @@
 #include <QFile>
 #include <QDataStream>
 #include <QProcess>
-#include <QDesktopServices>
 #include <QUrl>
 #include <QDebug>
 

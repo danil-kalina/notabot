@@ -10,6 +10,7 @@ TARGET = "notabot"
 TEMPLATE = app
 DESTDIR = ../bin_app
 
+QT -= gui
 QT += core
 QT += websockets
 
