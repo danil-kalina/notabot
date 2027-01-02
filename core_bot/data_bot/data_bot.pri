@@ -14,6 +14,7 @@ HEADERS += \
     $$PWD/data_bot_setup_battle_player_status.h \
     $$PWD/data_bot_start_position.h \
     $$PWD/data_katagodots_config.h \
+    $$PWD/data_oppai_config.h \
 
 SOURCES += \
     $$PWD/bot_state.cpp \
@@ -25,3 +26,4 @@ SOURCES += \
     $$PWD/data_bot_setup_battle_player_status.cpp \
     $$PWD/data_bot_start_position.cpp \
     $$PWD/data_katagodots_config.cpp \
+    $$PWD/data_oppai_config.cpp \

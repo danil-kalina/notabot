@@ -13,6 +13,9 @@ HEADERS += \
     $$PWD/bot_client_base_manager.h \
     $$PWD/bot_client_manager.h \
     $$PWD/bot_client_commands_handler.h \
+    $$PWD/bot_engine_backend.h \
+    $$PWD/bot_katagodots_backend.h \
+    $$PWD/bot_oppai_backend.h \
     $$PWD/bot_katagodots_manager.h \
 
 SOURCES += \
@@ -24,4 +27,6 @@ SOURCES += \
     $$PWD/bot_client_base_manager.cpp \
     $$PWD/bot_client_manager.cpp \
     $$PWD/bot_client_commands_handler.cpp \
+    $$PWD/bot_katagodots_backend.cpp \
+    $$PWD/bot_oppai_backend.cpp \
     $$PWD/bot_katagodots_manager.cpp \
